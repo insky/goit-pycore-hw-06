@@ -8,6 +8,12 @@ class Field:
     def __str__(self):
         return str(self.value)
 
+    def __eq__(self, other):
+        return self.value == other.value and isinstance(other, type(self))
+
+    def __hash__(self):
+        return hash(self.value)
+
 
 class Name(Field):
     def __init__(self, value):
@@ -22,43 +28,32 @@ class Phone(Field):
             raise ValueError("Invalid phone number")
         super().__init__(value)
 
-    def __eq__(self, other):
-        if isinstance(other, Phone):
-            return self.value == other.value
-        return False
-
-    def __hash__(self):
-        return hash(self.value)
-
 
 class Record:
     def __init__(self, name):
         self.name = Name(name)
-        self.phones = set()
+        self.phones = []
 
     def __str__(self):
         return f"Contact name: {self.name.value}, phones: {'; '.join(p.value for p in self.phones)}"
 
     def add_phone(self, phone):
-        self.phones.add(Phone(phone))
+        self.phones.append(Phone(phone))
 
     def remove_phone(self, phone):
         phone_obj = Phone(phone)
-        self.phones.discard(phone_obj)
+        self.phones.remove(phone_obj)
 
     def edit_phone(self, old_phone, new_phone):
         old_phone_obj = Phone(old_phone)
         if old_phone_obj in self.phones:
+            self.phones.append(Phone(new_phone))
             self.phones.remove(old_phone_obj)
-            self.phones.add(Phone(new_phone))
         else:
             raise ValueError("Old phone number not found")
 
     def find_phone(self, phone):
-        phone_obj = Phone(phone)
-        if any(p.value == phone_obj.value for p in self.phones):
-            return phone_obj
-        return None
+        return next((p for p in self.phones if p.value == phone), None)
 
 
 class AddressBook(UserDict):
